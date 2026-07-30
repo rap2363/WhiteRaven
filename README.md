@@ -5,44 +5,65 @@ WhiteRaven is an ongoing project to build an NES emulator written in Java. In ad
 ##### Screenshot from Balloon Fight
 
 # Dependencies
-The only dependency is Java 8. If you want to build WhiteRaven, get the JDK: http://www.oracle.com/technetwork/java/javase/downloads/jdk8-downloads-2133151.html
+A JDK is the only dependency. The source targets Java 8, but it builds and runs on modern JDKs as well (last verified on JDK 17). [Adoptium](https://adoptium.net/) publishes builds for every platform.
 
-If you just want to run it using the latest release, get a JRE:
-http://www.oracle.com/technetwork/java/javase/downloads/jre8-downloads-2133155.html
+To build, you also need [Gradle](https://gradle.org/install/) (last verified on Gradle 9.6.1).
+
+If you just want to run WhiteRaven from a release jar, a JRE is enough.
 
 # Building WhiteRaven
-You can use gradle to build WhiteRaven. Run:
+From the repository root, run:
 
 `gradle WhiteRavenLauncher WhiteRavenClient WhiteRavenServer`
 
-If this builds successfully, you should have 3 jar files under `build/libs/`: `WhiteRaven-{VERSION}.jar`, `WhiteRavenServer-{VERSION}.jar` and `WhiteRavenClient-{VERSION}.jar` which correspond to the stand alone emulator, server application, and client application respectively.
+If this builds successfully, you should have 3 runnable jar files under `build/libs/` which correspond to the stand alone emulator, client application, and server application:
 
 |  Main Class | Executable  |
 |---|---|
-|  `main.java.screen.WhiteRavenLauncher`  | `WhiteRaven.jar`  |
-|  `main.java.web.WhiteRavenServer` | `WhiteRavenServer.jar`  |
-|  `main.java.web.WhiteRavenClient` | `WhiteRavenClient.jar`  |
+|  `screen.WhiteRavenLauncher`  | `WhiteRavenLauncher-1.0.jar`  |
+|  `web.WhiteRavenClient` | `WhiteRavenClient-1.0.jar`  |
+|  `web.WhiteRavenServer` | `WhiteRavenServer-1.0.jar`  |
+
+Each of these bundles its dependencies, so it can be run directly with `java -jar`. Note that `gradle build` additionally produces `WhiteRaven-1.0.jar`, which is the plain project jar with no main class — it is not the emulator.
 
 # Running the Emulator
-You can find the appropriate jar files under the `Releases` tab.
+You can find the appropriate jar files under the `Releases` tab, or build them yourself as described above.
+
+Only mapper 0 (NROM) is currently supported, so games that rely on bank switching will not run.
 
 ## Stand Alone Application
-You can run WhiteRaven as a stand alone java app on your machine via WhiteRaven.jar:
+You can run WhiteRaven as a stand alone java app on your machine:
 
-`java -jar WhiteRaven.jar <rom_file>`
+`java -jar WhiteRavenLauncher-1.0.jar <rom_file>`
+
+## Controls
+| NES Button | Key |
+|---|---|
+| A | `R` |
+| B | `Z` |
+| SELECT | `Shift` |
+| START | `Enter` |
+| UP / DOWN / LEFT / RIGHT | Arrow keys |
 
 ## Launching a WhiteRaven Server
-If you want to play online, you'll need to launch WhiteRaven on a server via WhiteRavenServer.jar:
+If you want to play online, you'll need to launch WhiteRaven on a server via the server jar:
 
-`java -jar WhiteRavenServer.jar <rom_file>`
+`java -jar WhiteRavenServer-1.0.jar <rom_file>`
 
 This command will launch a running server listening on port 8888.
 
-Once you've launched your server, clients can connect to it via the WhiteRavenClient.jar:
+Once you've launched your server, clients can connect to it via the client jar:
 
-`java -jar WhiteRavenClient.jar <server_ip> <server_port>`
+`java -jar WhiteRavenClient-1.0.jar <server_ip> <server_port>`
 
 The first client to connect will automatically be assigned as `FIRST_PLAYER`. The second to connect will be assigned as `SECOND_PLAYER`. Any other clients to connect will be assigned as `VIEWER`, which means they can watch the game, but not participate.
+
+# Development
+`src/test/java/NesTestRomLauncher.java` is a manual harness rather than a JUnit test: it runs a ROM in a tight loop with no video output. Compile it with `gradle testClasses` and run it against a test ROM:
+
+`java -cp build/classes/java/main:build/classes/java/test NesTestRomLauncher <test_rom>`
+
+Because there are no JUnit tests to discover, the `test` task is configured with `failOnNoDiscoveredTests = false` so that `gradle build` succeeds.
 
 # Future Extensions
 - Add mapper support

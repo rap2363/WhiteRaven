@@ -1,6 +1,6 @@
-package test.java;
-
 import io.KeyboardController;
+import nes.Console;
+import nes.Interrupt;
 
 /**
  * Starts the Emulator with a path to a test rom to load in. Reads the status from $6000.
@@ -12,7 +12,7 @@ public class NesTestRomLauncher {
             System.exit(1);
         }
         final String pathToGame = args[0];
-        final main.java.nes.Console console = new main.java.nes.Console.Builder()
+        final Console console = new Console.Builder()
                                         .setCartridgePath(pathToGame)
                                         .setJoypadOne(new KeyboardController())
                                         .build();
@@ -21,7 +21,7 @@ public class NesTestRomLauncher {
             console.ppu.executeCycles(3);
             console.cpu.executeCycle();
             if (console.ppu.triggerVerticalBlank) {
-                console.cpu.triggerInterrupt(main.java.nes.Interrupt.NMI);
+                console.cpu.triggerInterrupt(Interrupt.NMI);
                 console.ppu.triggerVerticalBlank = false;
             }
         }

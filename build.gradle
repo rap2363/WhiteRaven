@@ -1,40 +1,44 @@
 apply plugin: 'java'
 
 version = '1.0'
-sourceCompatibility = 1.8
-targetCompatibility = 1.8
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+def fatJar = { String title, String mainClass ->
+    return {
+        manifest {
+            attributes 'Implementation-Title': title,
+                    'Implementation-Version': version,
+                    'Main-Class': mainClass
+        }
+        from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        with jar
+    }
+}
 
 task WhiteRavenLauncher(type: Jar) {
-    manifest {
-        attributes 'Implementation-Title': 'White Raven Launcher',
-                'Implementation-Version': version,
-                'Main-Class': 'screen.WhiteRavenLauncher'
-    }
-    baseName = 'WhiteRavenLauncher'
-    from { configurations.compile.collect { it.isDirectory() ? it : zipTree(it) } }
-    with jar
+    archiveBaseName = 'WhiteRavenLauncher'
+    configure fatJar('White Raven Launcher', 'screen.WhiteRavenLauncher')
 }
 
 task WhiteRavenClient(type: Jar) {
-    manifest {
-        attributes 'Implementation-Title': 'White Raven Client',
-                'Implementation-Version': version,
-                'Main-Class': 'web.WhiteRavenClient'
-    }
-    baseName = 'WhiteRavenClient'
-    from { configurations.compile.collect { it.isDirectory() ? it : zipTree(it) } }
-    with jar
+    archiveBaseName = 'WhiteRavenClient'
+    configure fatJar('White Raven Client', 'web.WhiteRavenClient')
 }
 
 task WhiteRavenServer(type: Jar) {
-    manifest {
-        attributes 'Implementation-Title': 'White Raven Server',
-                'Implementation-Version': version,
-                'Main-Class': 'web.WhiteRavenServer'
-    }
-    baseName = 'WhiteRavenServer'
-    from { configurations.compile.collect { it.isDirectory() ? it : zipTree(it) } }
-    with jar
+    archiveBaseName = 'WhiteRavenServer'
+    configure fatJar('White Raven Server', 'web.WhiteRavenServer')
+}
+
+// src/test holds manual launchers with main() methods, not JUnit tests, so there is
+// nothing for the test task to discover.
+tasks.named('test') {
+    failOnNoDiscoveredTests = false
 }
 
 //Get dependencies from Maven central repository
@@ -44,5 +48,5 @@ repositories {
 
 //Project dependencies
 dependencies {
-    compile 'ch.qos.logback:logback-classic:1.1.2'
+    implementation 'ch.qos.logback:logback-classic:1.1.2'
 }
